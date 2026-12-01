@@ -73,6 +73,9 @@ details.prazdne{margin-top:10px;font-size:12px}details.prazdne summary{cursor:po
 .dok-act a{padding:4px 10px;border:1px solid var(--line);border-radius:5px;text-decoration:none;font-size:12px;font-weight:600;color:var(--ink);background:var(--bg)}
 .dok-act a.pri{background:var(--acc);color:#fff;border-color:var(--acc)}
 .dl-note{font-size:12.5px;color:var(--mut);margin-top:8px;padding-top:8px;border-top:1px solid var(--line)}
+.dl-det{margin-top:12px;padding-top:10px;border-top:1px solid var(--line)}
+.dl-det>summary{cursor:pointer;font-weight:600;color:var(--acc);padding:2px 0}
+.dl-meta{font-size:12px;color:var(--mut);margin:4px 0 10px}
 </style>
 </head>
 <body>
@@ -499,40 +502,39 @@ if (location.hash.length > 1) { fromHash(); $("do").value = D.obdobi[1]; }
 const fmtB = b => b >= 1048576 ? (b / 1048576).toFixed(1).replace(".", ",") + " MB" : Math.round(b / 1024) + " kB";
 function renderStazeni() {
   const ks = D.ke_stazeni || {};
+  const bundles = ks.bundles || [];
   const files = ks.files || {};
   const keys = Object.keys(files).sort();
-  $("dlCount").textContent = String(keys.length);
-  if (!keys.length) { $("dlBody").innerHTML = '<div class="card"><p class="mut">Dokumentace ke stažení není v datech k dispozici.</p></div>'; return; }
-  const denikFn = keys.find(k => k.startsWith("01_"));
-  const denikBtn = denikFn ? `<a class="dl-btn sec" href="${esc(files[denikFn].download_url)}" target="_blank" rel="noopener">Stáhnout stavební deník (PDF)</a>` : "";
-  const sekce = [
-    {t: "Základní dokumentace a stavební deník", p: ["00_", "01_"]},
-    {t: "Čestná prohlášení a provozní údržba", p: ["02_", "03_", "04_", "05_"]},
-    {t: "Technologické postupy a výkresová dokumentace", p: ["06_", "07_", "08_", "10_", "11_"]},
-    {t: "Technické listy, bezpečnostní listy a prohlášení (TL / BL / PoV / PoS)", p: ["20_", "21_", "22_", "23_", "24_", "25_", "26_", "27_", "28_", "29_", "30_"]},
-  ];
+  $("dlCount").textContent = bundles.length ? `${bundles.length} balíků` : String(keys.length);
+  if (!bundles.length && !keys.length) { $("dlBody").innerHTML = '<div class="card"><p class="mut">Dokumentace ke stažení není v datech k dispozici.</p></div>'; return; }
+  const seznam = ks.seznam_pdf;
+  const seznamBtn = seznam ? `<a class="dl-btn sec" href="${esc(seznam.download_url)}" target="_blank" rel="noopener">Průvodní seznam dokumentace (PDF)</a>` : "";
   let html = `<div class="dl-hero"><h2>Kompletní předávací a prováděcí dokumentace (2. etapa)</h2>`
-    + `<p class="mut">Objednávka č. 0647-T2955 · Aktualizováno k 1. 12. 2026 · ${keys.length} dokumentů PDF uložených na Google Drive</p>`
+    + `<p class="mut">Objednávka č. 0647-T2955 · Aktualizováno k 1. 12. 2026 · ${bundles.length} tematických balíků (${keys.length} dokumentů PDF) uložených na Google Drive</p>`
     + `<div class="dl-actions">`
-    + `<a class="dl-btn" href="${esc(ks.zip_download_url || ks.folder_url || "#")}" target="_blank" rel="noopener">Stáhnout kompletní balíček (ZIP, ${fmtB(ks.zip_bytes || 0)})</a>`
-    + denikBtn
-    + `<a class="dl-btn sec" href="${esc(ks.folder_url || "#")}" target="_blank" rel="noopener">Otevřít sdílenou složku na Google Drive</a>`
+    + `<a class="dl-btn" href="${esc(ks.zip_download_url || ks.folder_url || "#")}" target="_blank" rel="noopener">Stáhnout kompletní dokumentaci (ZIP, všech ${bundles.length} balíků · ${fmtB(ks.zip_bytes || 0)})</a>`
+    + seznamBtn
+    + `<a class="dl-btn sec" href="${esc(ks.folder_url || "#")}" target="_blank" rel="noopener">Otevřít kořenovou složku (Google Drive)</a>`
     + `</div></div>`;
-  const pouzite = new Set();
-  for (const s of sekce) {
-    const items = keys.filter(k => s.p.some(pf => k.startsWith(pf)));
-    if (!items.length) continue;
-    items.forEach(k => pouzite.add(k));
-    html += `<div class="card dl-sec"><h2>${esc(s.t)} (${items.length})</h2><div class="dok-grid">`
-      + items.map(k => { const f = files[k]; return `<div class="dok-item"><div><b>${esc(f.title || k)}</b><div class="mut">${esc(f.desc || "")}</div><div class="dok-meta">${f.pages ? f.pages + " str. · " : ""}${fmtB(f.bytes || 0)} · <code>${esc(k)}</code></div></div><div class="dok-act"><a href="${esc(f.view_url)}" target="_blank" rel="noopener">Náhled</a><a class="pri" href="${esc(f.download_url)}" target="_blank" rel="noopener">Stáhnout PDF</a></div></div>`; }).join("")
-      + (s.p.includes("20_") ? '<p class="dl-note">Poznámka: Bezpečnostní list (BL) k epoxidové penetraci SPOLCHEMIE CHS-EPODUR 474 PRIMER / FAST výrobce SPOLCHEMIE a.s. dle technického listu (str. 5) poskytuje individuálně na vyžádání. Specifikaci použité žuly Cinza Ariz dokládá Čestné prohlášení o typu kamene (dokument 03).</p>' : "")
-      + `</div></div>`;
-  }
-  const zbytekKat = keys.filter(k => !pouzite.has(k));
-  if (zbytekKat.length) {
-    html += `<div class="card dl-sec"><h2>Ostatní dokumenty</h2><div class="dok-grid">`
-      + zbytekKat.map(k => { const f = files[k]; return `<div class="dok-item"><div><b>${esc(f.title || k)}</b><div class="mut">${esc(f.desc || "")}</div><div class="dok-meta">${fmtB(f.bytes || 0)}</div></div><div class="dok-act"><a href="${esc(f.view_url)}" target="_blank" rel="noopener">Náhled</a><a class="pri" href="${esc(f.download_url)}" target="_blank" rel="noopener">Stáhnout PDF</a></div></div>`; }).join("")
-      + `</div></div>`;
+  for (const b of bundles) {
+    const m = b.merged_pdf || {};
+    const z = b.zip || {};
+    const items = b.items || [];
+    const note = b.id === "02" ? '<p class="dl-note">Specifikaci použité žuly Cinza Ariz dokládá Čestné prohlášení o typu kamene (dokument 03).</p>'
+      : b.id === "03" ? '<p class="dl-note">Poznámka: Bezpečnostní list (BL) k epoxidové penetraci SPOLCHEMIE CHS-EPODUR 474 PRIMER / FAST výrobce SPOLCHEMIE a.s. dle technického listu (str. 5) poskytuje individuálně na vyžádání.</p>' : "";
+    html += `<div class="card dl-sec">`
+      + `<h2>${esc(b.title)}</h2>`
+      + `<p class="mut" style="margin:0 0 6px">${esc(b.desc || "")}</p>`
+      + `<div class="dl-meta">${items.length} dokumentů · sloučené PDF: ${m.pages || "?"} str. (${fmtB(m.bytes || 0)}) · ZIP balíku: ${fmtB(z.bytes || 0)} · složka <code>${esc(b.folder_name || "")}</code></div>`
+      + `<div class="dl-actions">`
+      + `<a class="dl-btn" href="${esc(m.download_url || "#")}" target="_blank" rel="noopener">Stáhnout balík (sloučené PDF, ${m.pages || "?"} str.)</a>`
+      + `<a class="dl-btn sec" href="${esc(m.view_url || "#")}" target="_blank" rel="noopener">Náhled sloučeného PDF</a>`
+      + `<a class="dl-btn sec" href="${esc(z.download_url || "#")}" target="_blank" rel="noopener">Stáhnout balík (ZIP, ${fmtB(z.bytes || 0)})</a>`
+      + `<a class="dl-btn sec" href="${esc(b.folder_url || "#")}" target="_blank" rel="noopener">Otevřít podsložku (Drive)</a>`
+      + `</div>`
+      + `<details class="dl-det"><summary>Jednotlivé dokumenty v balíku (${items.length})</summary><div class="dok-grid">`
+      + items.map(f => `<div class="dok-item"><div><b>${esc(f.title || f.filename)}</b><div class="mut">${esc(f.desc || "")}</div><div class="dok-meta">${f.pages ? f.pages + " str. · " : ""}${fmtB(f.bytes || 0)} · <code>${esc(f.filename)}</code></div></div><div class="dok-act"><a href="${esc(f.view_url)}" target="_blank" rel="noopener">Náhled</a><a class="pri" href="${esc(f.download_url)}" target="_blank" rel="noopener">Stáhnout PDF</a></div></div>`).join("")
+      + `</div></details>${note}</div>`;
   }
   $("dlBody").innerHTML = html;
 }
