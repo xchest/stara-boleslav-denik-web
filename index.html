@@ -52,16 +52,35 @@ details.prazdne{margin-top:10px;font-size:12px}details.prazdne summary{cursor:po
 #print{display:none}
 @media print{body>*:not(#print){display:none!important}#print{display:block}.pday{page-break-inside:avoid;border-top:1px solid #999;padding:6px 0}dl{grid-template-columns:200px 1fr}mark{background:none}}
 .pril{margin:6px 0;padding:6px;border:1px solid var(--line);border-radius:6px}.pril img{max-width:220px;max-height:160px;margin:4px 6px 0 0;border:1px solid var(--line)}
+[hidden]{display:none!important}
 :root{--t-zaz:#4f8a7b}
 .cal .d.zaz{background:var(--t-zaz)}
-.dok-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:8px;margin-top:6px}.dok-item{display:block;padding:8px 10px;border:1px solid var(--line);border-radius:6px;text-decoration:none;color:inherit;background:#fafbfc}.dok-item:hover{border-color:var(--acc);background:#f0f6ff}.dok-item b{display:block;font-size:13px;color:var(--acc)}.dok-item small{color:var(--mut)}
+.tabs{display:flex;gap:8px;margin-top:12px;border-top:1px solid var(--line);padding-top:10px;flex-wrap:wrap}
+.tab-btn{padding:7px 14px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--ink);font-weight:600;cursor:pointer}
+.tab-btn.act{background:var(--acc);color:#fff;border-color:var(--acc)}
+.stazeni-wrap{max-width:1200px;margin:0 auto;padding:16px}
+.dl-hero{background:var(--card);border:1px solid var(--line);border-left:5px solid var(--acc);border-radius:8px;padding:16px;margin-bottom:16px}
+.dl-hero h2{margin:0 0 6px;font-size:17px}
+.dl-actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:12px}
+.dl-btn{display:inline-block;padding:9px 16px;border-radius:6px;text-decoration:none;font-weight:600;background:var(--acc);color:#fff;border:1px solid var(--acc)}
+.dl-btn.sec{background:var(--bg);color:var(--ink);border-color:var(--line)}
+.dl-sec{margin-bottom:16px}
+.dok-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:10px;margin-top:8px}
+.dok-item{display:flex;flex-direction:column;justify-content:space-between;padding:10px 12px;border:1px solid var(--line);border-radius:6px;background:var(--card)}
+.dok-item b{display:block;font-size:13.5px;margin-bottom:3px}
+.dok-meta{font-size:11.5px;color:var(--mut);margin:4px 0 8px}
+.dok-act{display:flex;gap:8px;flex-wrap:wrap}
+.dok-act a{padding:4px 10px;border:1px solid var(--line);border-radius:5px;text-decoration:none;font-size:12px;font-weight:600;color:var(--ink);background:var(--bg)}
+.dok-act a.pri{background:var(--acc);color:#fff;border-color:var(--acc)}
+.dl-note{font-size:12.5px;color:var(--mut);margin-top:8px;padding-top:8px;border-top:1px solid var(--line)}
 </style>
 </head>
 <body>
 <header>
   <h1 id="stavba">Stavební deník</h1>
   <div class="mut" id="ident"></div>
-  <div style="margin-top:6px"><span class="int">Sestaveno dodatečně z doložených podkladů – dny bez dokladu nejsou vyplněny</span> <span class="mut" id="gen"></span></div>
+  <div style="margin-top:6px"><span class="int">Kamenické práce · Objednávka č. 0647-T2955 · Průběžný výpis k 1. 12. 2026</span> <span class="mut" id="gen"></span></div>
+<nav class="tabs" role="tablist"><button class="tab-btn act" id="tab-denik" type="button" role="tab" aria-selected="true">Stavební deník</button><button class="tab-btn" id="tab-stazeni" type="button" role="tab" aria-selected="false">Ke stažení (<span id="dlCount">0</span>)</button></nav>
 </header>
 <main>
 <aside>
@@ -108,13 +127,13 @@ details.prazdne{margin-top:10px;font-size:12px}details.prazdne summary{cursor:po
     <div class="kpis" id="podK"></div>
     <div id="podList" class="mut">Přehled překážek nebyl vygenerován.</div>
   </details>
-  <div class="card" id="dokCard"><h2>Technická a prováděcí dokumentace</h2><div class="dok-grid"><a class="dok-item" href="dok/TL_CHS-EPODUR_474_PRIMER_FAST.pdf" target="_blank" rel="noopener"><b>Technický list – CHS-EPODUR 474 PRIMER FAST</b><small>SPOLCHEMIE · míchací poměr 100:30, podmínky aplikace (PDF)</small></a><a class="dok-item" href="dok/TP_01_Epoxidova_penetrace_a_sterka_se_sklotkaninou.pdf" target="_blank" rel="noopener"><b>TP-01 – Epoxidová penetrace a stěrka se sklotkaninou</b><small>Technologický postup a množství materiálů (PDF)</small></a><a class="dok-item" href="dok/Sparorez_PD_D1106.pdf" target="_blank" rel="noopener"><b>Spárořez dlažby dle PD (D.1.1.06)</b><small>Výkres spárořezu místností 0.01–0.06 (PDF)</small></a><a class="dok-item" href="dok/Kladeci_plan_sine_001_R10.pdf" target="_blank" rel="noopener"><b>Kladečský plán vstupní síně 0.01 (R10)</b><small>Rozložení formátů A/B/C/D a krajních dořezů (PDF)</small></a><a class="dok-item" href="dok/TL_CEMIX_8260_FLEX_C2TE_S1.pdf" target="_blank" rel="noopener"><b>Technický list – CEMIX 8260 FLEX C2TE S1</b><small>Flexibilní lepidlo třídy C2TE S1, zrnitost 0–0,7 mm (PDF)</small></a><a class="dok-item" href="dok/TP_02_Pokladka_zulove_dlazby_do_lepidla_C2TE_S1.pdf" target="_blank" rel="noopener"><b>TP-02 – Pokládka žulové dlažby do lepidla C2TE S1</b><small>Postup montáže Cinza Ariz tl. 30 mm a množství (PDF)</small></a></div></div>
-<div class="card" id="galCard" hidden><h2>Fotodokumentace <span id="galN" class="mut"></span></h2><div class="gal" id="gal"></div><button id="galAll">Zobrazit všechny</button></div>
+  <div class="card" id="galCard" hidden><h2>Fotodokumentace <span id="galN" class="mut"></span></h2><div class="gal" id="gal"></div><button id="galAll">Zobrazit všechny</button></div>
   <details class="card"><summary><h2>Statistiky výběru <span class="mut">(měřeno z textu záznamů)</span></h2></summary><div class="row obd"><label>od <input type="date" data-sync="od"></label><label>do <input type="date" data-sync="do"></label></div><div class="kpis" id="kpis"></div></details>
   <details class="card"><summary><h2>Grafy</h2></summary><div class="row obd"><label>od <input type="date" data-sync="od"></label><label>do <input type="date" data-sync="do"></label></div><div class="charts" id="charts"></div></details>
   <details class="card"><summary><h2>Časová osa <span class="mut" id="osaRozsah">(od nejnovějšího)</span></h2></summary><div class="list" id="list"></div></details>
 </section>
 </main>
+<section id="view-stazeni" class="stazeni-wrap" hidden><div id="dlBody"></div></section>
 <div id="print"></div>
 <script src="data.js"></script>
 <script src="podani.js"></script>
@@ -164,7 +183,9 @@ function presetRange(p) {
 }
 function presetOf(od, d) { return ["30", "tyden", "mtyden", "mesic", "mmesic", "vse"].find(p => { const r = presetRange(p); return r[0] === od && r[1] === d; }) || "vlastni"; }
 // stav období a teplotního filtru v URL hash: #od=2026-07-01&do=2026-07-31&t=1
+let activeTab = "denik";
 function toHash() {
+  if (activeTab === "stazeni") return;
   const h = `od=${$("od").value}&do=${$("do").value}` + ($("f-tep").checked ? "&t=1" : "");
   if (location.hash.slice(1) !== h) history.replaceState(null, "", "#" + h);
 }
@@ -475,6 +496,67 @@ podPanel();
 sel = [...R].reverse().find(r => r.datum <= D.obdobi[1])?.datum || null;  // výchozí: nejnovější den
 // sdílený odkaz s obdobím: „od“ a filtr z adresy, konec vždy dnešek – starý odkaz nesmí skrýt nové zápisy
 if (location.hash.length > 1) { fromHash(); $("do").value = D.obdobi[1]; }
+const fmtB = b => b >= 1048576 ? (b / 1048576).toFixed(1).replace(".", ",") + " MB" : Math.round(b / 1024) + " kB";
+function renderStazeni() {
+  const ks = D.ke_stazeni || {};
+  const files = ks.files || {};
+  const keys = Object.keys(files).sort();
+  $("dlCount").textContent = String(keys.length);
+  if (!keys.length) { $("dlBody").innerHTML = '<div class="card"><p class="mut">Dokumentace ke stažení není v datech k dispozici.</p></div>'; return; }
+  const denikFn = keys.find(k => k.startsWith("01_"));
+  const denikBtn = denikFn ? `<a class="dl-btn sec" href="${esc(files[denikFn].download_url)}" target="_blank" rel="noopener">Stáhnout stavební deník (PDF)</a>` : "";
+  const sekce = [
+    {t: "Základní dokumentace a stavební deník", p: ["00_", "01_"]},
+    {t: "Čestná prohlášení a provozní údržba", p: ["02_", "03_", "04_", "05_"]},
+    {t: "Technologické postupy a výkresová dokumentace", p: ["06_", "07_", "08_", "10_", "11_"]},
+    {t: "Technické listy, bezpečnostní listy a prohlášení (TL / BL / PoV / PoS)", p: ["20_", "21_", "22_", "23_", "24_", "25_", "26_", "27_", "28_", "29_", "30_"]},
+  ];
+  let html = `<div class="dl-hero"><h2>Kompletní předávací a prováděcí dokumentace (2. etapa)</h2>`
+    + `<p class="mut">Objednávka č. 0647-T2955 · Aktualizováno k 1. 12. 2026 · ${keys.length} dokumentů PDF uložených na Google Drive</p>`
+    + `<div class="dl-actions">`
+    + `<a class="dl-btn" href="${esc(ks.zip_download_url || ks.folder_url || "#")}" target="_blank" rel="noopener">Stáhnout kompletní balíček (ZIP, ${fmtB(ks.zip_bytes || 0)})</a>`
+    + denikBtn
+    + `<a class="dl-btn sec" href="${esc(ks.folder_url || "#")}" target="_blank" rel="noopener">Otevřít sdílenou složku na Google Drive</a>`
+    + `</div></div>`;
+  const pouzite = new Set();
+  for (const s of sekce) {
+    const items = keys.filter(k => s.p.some(pf => k.startsWith(pf)));
+    if (!items.length) continue;
+    items.forEach(k => pouzite.add(k));
+    html += `<div class="card dl-sec"><h2>${esc(s.t)} (${items.length})</h2><div class="dok-grid">`
+      + items.map(k => { const f = files[k]; return `<div class="dok-item"><div><b>${esc(f.title || k)}</b><div class="mut">${esc(f.desc || "")}</div><div class="dok-meta">${f.pages ? f.pages + " str. · " : ""}${fmtB(f.bytes || 0)} · <code>${esc(k)}</code></div></div><div class="dok-act"><a href="${esc(f.view_url)}" target="_blank" rel="noopener">Náhled</a><a class="pri" href="${esc(f.download_url)}" target="_blank" rel="noopener">Stáhnout PDF</a></div></div>`; }).join("")
+      + (s.p.includes("20_") ? '<p class="dl-note">Poznámka: Bezpečnostní list (BL) k epoxidové penetraci SPOLCHEMIE CHS-EPODUR 474 PRIMER / FAST výrobce SPOLCHEMIE a.s. dle technického listu (str. 5) poskytuje individuálně na vyžádání. Specifikaci použité žuly Cinza Ariz dokládá Čestné prohlášení o typu kamene (dokument 03).</p>' : "")
+      + `</div></div>`;
+  }
+  const zbytekKat = keys.filter(k => !pouzite.has(k));
+  if (zbytekKat.length) {
+    html += `<div class="card dl-sec"><h2>Ostatní dokumenty</h2><div class="dok-grid">`
+      + zbytekKat.map(k => { const f = files[k]; return `<div class="dok-item"><div><b>${esc(f.title || k)}</b><div class="mut">${esc(f.desc || "")}</div><div class="dok-meta">${fmtB(f.bytes || 0)}</div></div><div class="dok-act"><a href="${esc(f.view_url)}" target="_blank" rel="noopener">Náhled</a><a class="pri" href="${esc(f.download_url)}" target="_blank" rel="noopener">Stáhnout PDF</a></div></div>`; }).join("")
+      + `</div></div>`;
+  }
+  $("dlBody").innerHTML = html;
+}
+function setTab(tab, pushHash = true) {
+  activeTab = tab === "stazeni" ? "stazeni" : "denik";
+  document.querySelector("main").hidden = (activeTab !== "denik");
+  $("view-stazeni").hidden = (activeTab !== "stazeni");
+  $("tab-denik").classList.toggle("act", activeTab === "denik");
+  $("tab-stazeni").classList.toggle("act", activeTab === "stazeni");
+  $("tab-denik").setAttribute("aria-selected", String(activeTab === "denik"));
+  $("tab-stazeni").setAttribute("aria-selected", String(activeTab === "stazeni"));
+  if (pushHash) {
+    if (activeTab === "stazeni") history.replaceState(null, "", "#ke-stazeni");
+    else toHash();
+  }
+}
+$("tab-denik").onclick = () => setTab("denik", true);
+$("tab-stazeni").onclick = () => setTab("stazeni", true);
+window.addEventListener("hashchange", () => {
+  if (location.hash === "#ke-stazeni") setTab("stazeni", false);
+  else { if (location.hash.length > 1) fromHash(); setTab("denik", false); render(); }
+});
+renderStazeni();
+if (location.hash === "#ke-stazeni") setTab("stazeni", false);
 galerie(false);
 render();
 </script>
